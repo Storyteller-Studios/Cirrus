@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using Cirrus.Helpers;
 using Cirrus.Models.Business.Lyrics;
 using Cirrus.Models.Network.Response.Track;
 
@@ -6,9 +7,7 @@ namespace Cirrus.Extensions;
 
 public static class LyricsExtensions
 {
-    private record ParsedLine(TimeSpan LineStart, string Content);
-    private record ParsingResult(List<ParsedLine> Parsed, List<string> Unparsed);
-    private record B2BLyricLine(TimeSpan Start, TimeSpan Duration, List<LyricFragment> Fragments);
+    public record B2BLyricLine(TimeSpan Start, TimeSpan Duration, List<LyricFragment> Fragments);
     
     public static TrackLyrics ToLocal(this LyricsApiResponse resp, TimeSpan trackDuration)
     {
@@ -19,69 +18,55 @@ public static class LyricsExtensions
         };
         try
         {
-            var rawParsed = ParseLrc(resp.OriginalLyrics?.Content ?? string.Empty);
-            var pieces = rawParsed.Parsed
-                .Where(l => l.Content.Trim() != string.Empty)
-                .Select(l => new LyricLine
-                {
-                    Start = l.LineStart,
-                    FallbackText = l.Content
-                }).ToList();
-            pieces.Sort();
-
-            // Fill in duration
-            for (var i = 0; i < pieces.Count; i++)
-            {
-                pieces[i].Duration = (i < pieces.Count - 1 ? pieces[i + 1].Start : trackDuration) - pieces[i].Start;
-            }
-
-            // Unparsed as additional content
-            if (rawParsed.Unparsed.Count > 0)
-            {
-                // TODO: Rich content implementation
-                local.FallbackAdditionalContent = string.Join('\n', rawParsed.Unparsed);
-            }
-
+            var parsedLrc = LrcHelper.ParseLyrics(resp.OriginalLyrics?.Content ?? string.Empty, trackDuration);
+            if(parsedLrc.Count == 0) return local;
+            var pieces = parsedLrc.SkipWhile(t=>string.IsNullOrWhiteSpace(t.FallbackText)).ToList();
             // Fill in translation
-            if (pieces.Count > 0 &&
-                resp.TranslatedLyrics?.Content is { Length: > 0 } trans)
+            if (resp.TranslatedLyrics?.Content is { Length: > 0 } trans)
             {
-                var transParsed = ParseLrc(trans);
-                foreach (var parsedLine in transParsed.Parsed)
+                var parsedTransLrc = LrcHelper.ParseLyrics(resp.TranslatedLyrics?.Content ?? string.Empty, trackDuration);
+                if(parsedTransLrc.Count > 0)
                 {
-                    var match = pieces.FirstOrDefault(p => p.Start == parsedLine.LineStart);
-                    if (match is { } mergedPiece &&
-                        mergedPiece.FallbackText != parsedLine.Content)
+                    foreach (var parsedLine in parsedTransLrc)
                     {
-                        mergedPiece.Translation = parsedLine.Content;
+                        var match = pieces.FirstOrDefault(p => p.Start == parsedLine.Start);
+                        if (match is { } mergedPiece &&
+                            mergedPiece.FallbackText != parsedLine.FallbackText)
+                        {
+                            mergedPiece.Translation = parsedLine.FallbackText;
+                        }
                     }
                 }
+                
             }
             
             // Fill in beat-to-beat lyrics
             if (pieces.Count > 0 &&
                 resp.B2BLyrics?.Content is { Length: > 0 } lyrics)
             {
-                var b2BLines = ParseB2B(lyrics).OrderBy(l => l.Start).ToList();
-                var lastMatch = -1;
-                foreach (var line in b2BLines)
+                var b2BLines = YrcHelper.ParseLyrics(lyrics);
+                if(b2BLines is not null && b2BLines.Count > 0)
                 {
-                    var initial = pieces.FindIndex(
-                        lastMatch + 1,
-                        p => B2BMatchByTime(p, line)
-                    );
-                    if (initial == -1) continue;
-                    var trailing = pieces.FindIndex(
-                        initial,
-                        p => !B2BMatchByTime(p, line)
-                    );
-                    if (trailing == -1) trailing = pieces.Count;
-                    int iterator;
-                    for (iterator = initial; iterator < trailing; iterator++)
+                    var lastMatch = -1;
+                    foreach (var line in b2BLines)
                     {
-                        if (B2BMatchByContent(pieces[iterator], line)) break;
+                        var initial = pieces.FindIndex(
+                            lastMatch + 1,
+                            p => B2BMatchByTime(p, line)
+                        );
+                        if (initial == -1) continue;
+                        var trailing = pieces.FindIndex(
+                            initial,
+                            p => !B2BMatchByTime(p, line)
+                        );
+                        if (trailing == -1) trailing = pieces.Count;
+                        int iterator;
+                        for (iterator = initial; iterator < trailing; iterator++)
+                        {
+                            if (B2BMatchByContent(pieces[iterator], line)) break;
+                        }
+                        if (iterator < trailing) lastMatch = iterator;
                     }
-                    if (iterator < trailing) lastMatch = iterator;
                 }
             }
 
@@ -92,82 +77,6 @@ public static class LyricsExtensions
         {
             return local;
         }
-    }
-
-    private static ParsingResult ParseLrc(string lrc)
-    {
-        if (lrc.Length == 0) return new([], []);
-        List<ParsedLine> parsed = [];
-        List<string> unparsed = [];
-        Regex formatReg = new(@"\[[0-9,:,\.]*\]", RegexOptions.Compiled);
-        Regex timestampReg = new(@"^\d+:\d+([:.]\d+)?$", RegexOptions.Compiled);
-        var lines = lrc.Split('\n');
-        foreach (var line in lines)
-        {
-            if (formatReg.Matches(line) is { Count: > 0 } matches)
-            {
-                var lyric = formatReg.Replace(line, string.Empty).Trim();
-                foreach (Match match in matches)
-                {
-                    var timestamp = match.Value[1..^1];
-                    if (timestampReg.IsMatch(timestamp))
-                    {
-                        parsed.Add(new(ParseTimeSpan(timestamp), lyric));
-                    }
-                }
-            }
-            else
-            {
-                unparsed.Add(line);
-            }
-        }
-        return new(parsed, unparsed);
-    }
-
-    private static List<B2BLyricLine> ParseB2B(string lrc)
-    {
-        List<B2BLyricLine> result = [];
-        if (lrc.Length == 0) return result;
-        
-        Regex lineMarkRegex = new(@"^\[\d+,\d+\]", RegexOptions.Compiled);
-        Regex fragmentMarkRegex = new(@"\(\d+,\d+,\d+\)", RegexOptions.Compiled);
-        
-        var lines = lrc.Split('\n');
-        
-        foreach (var line in lines)
-        {
-            var lineMarkMatch = lineMarkRegex.Match(line);
-            if (!lineMarkMatch.Success) continue;
-            var lineTimeInfo = lineMarkMatch.Value[1..^1].Split(',');
-            var lineStart = TimeSpan.FromMilliseconds(double.Parse(lineTimeInfo[0]));
-            var lineDuration = TimeSpan.FromMilliseconds(double.Parse(lineTimeInfo[1]));
-            var fragsStr = lineMarkRegex.Replace(line, string.Empty).Trim();
-            
-            List<LyricFragment> fragments = [];
-            var fragmentMatches = fragmentMarkRegex.Matches(fragsStr);
-            for (var i = 0; i < fragmentMatches.Count; i++)
-            {
-                var marks = fragmentMatches[i].Value[1..^1].Split(',');
-                var fragStart = TimeSpan.FromMilliseconds(double.Parse(marks[0]));
-                var fragDuration = TimeSpan.FromMilliseconds(double.Parse(marks[1]));
-                var fragTextStart = fragmentMatches[i].Index + fragmentMatches[i].Length;
-                var fragTextEnd = i < fragmentMatches.Count - 1 ? fragmentMatches[i + 1].Index : fragsStr.Length;
-                var fragText = fragsStr[fragTextStart..fragTextEnd];
-                fragments.Add(new()
-                {
-                    Start = fragStart,
-                    Duration = fragDuration,
-                    Text = fragText
-                });
-            }
-
-            if (fragments.Count > 0)
-            {
-                result.Add(new(lineStart, lineDuration, fragments));
-            }
-        }
-
-        return result;
     }
 
     private static bool B2BMatchByTime(LyricLine line, B2BLyricLine b2BLine)
@@ -222,13 +131,13 @@ public static class LyricsExtensions
             return false;
         if (lineText.Length > 0)
         {
-            corrected.Last().Text += lineText;
+            corrected.LastOrDefault()?.Text += lineText;
         }
         line.Start = TimeSpan.FromMilliseconds(Math.Min(
             line.Start.TotalMilliseconds,
-            corrected.First().Start.TotalMilliseconds
+            corrected.FirstOrDefault()?.Start.TotalMilliseconds ?? double.MaxValue
         ));
-        line.Duration = corrected.Last().Start + corrected.Last().Duration - line.Start;
+        line.Duration = corrected.LastOrDefault()?.Start + corrected.LastOrDefault()?.Duration  - corrected.FirstOrDefault()?.Start ?? line.Duration;
         line.B2BLyrics = corrected;
         return true;
     }
@@ -255,25 +164,6 @@ public static class LyricsExtensions
         position = mainPos;
         length = tempMainPos - mainPos;
         return true;
-    }
-
-    private static TimeSpan ParseTimeSpan(string str)
-    {
-        var colons = str.Count(':');
-        if (colons > 2)
-        {
-            var lastColon = str.LastIndexOf(':');
-            str = str[..lastColon] + '.' + str[(lastColon + 1)..];
-        }
-        var segments = str.Split(':');
-        var timeBase = 1d;
-        var result = TimeSpan.Zero;
-        for (var i = segments.Length - 1; i >= 0; i--)
-        {
-            result += TimeSpan.FromSeconds(timeBase * double.Parse(segments[i]));
-            timeBase *= 60;
-        }
-        return result;
     }
 
     public static bool MatchPosition(this IList<LyricLine> lines, TimeSpan pos, out float[] matches)
