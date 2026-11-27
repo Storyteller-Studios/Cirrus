@@ -18,7 +18,7 @@ partial class Playlist
         HttpMethod.Post,
         new()
         {
-            EncryptionHandler = LinuxApiHandler.Current
+            EncryptionHandler = RawApiHandler.Current
         },
         $"{Constants.RequestBase}/api/v6/playlist/detail",
         p => new()

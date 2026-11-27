@@ -17,7 +17,7 @@ partial class Public
         HttpMethod.Post,
         new()
         {
-            EncryptionHandler = LinuxApiHandler.Current
+            EncryptionHandler = RawApiHandler.Current
         },
         $"{Constants.RequestBase}/api/toplist"
     );
