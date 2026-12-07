@@ -381,28 +381,6 @@ public class UserPreferenceService
             // No further action.
         }
 
-        #region AutoLaunchesHotLyric
-
-        /// <summary>
-        /// Whether we automatically launches hot lyric on startup.
-        /// </summary>
-        public bool AutoLaunchesHotLyric
-        {
-            get => _autoLaunchesHotLyricPreferenceEntry.GetValue(PreferenceAccessService);
-            set => _autoLaunchesHotLyricPreferenceEntry.SetValue(PreferenceAccessService, value);
-        }
-        
-        /// <summary>
-        /// Preference entry for <see cref="AutoLaunchesHotLyric"/>.
-        /// </summary>
-        private readonly UserPreferenceEntry<bool> _autoLaunchesHotLyricPreferenceEntry = new()
-        {
-            PreferencePath = $"{nameof(General)}/{nameof(AutoLaunchesHotLyric)}",
-            DefaultValue = true
-        };
-
-        #endregion
-
         #region RunsInBackground
         
         /// <summary>

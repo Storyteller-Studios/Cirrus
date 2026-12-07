@@ -293,37 +293,75 @@
     <value>键盘快捷键</value>
     <comment>设置页 - 交互模块 - 键盘快捷键 Header</comment>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithHotLyric.Description" xml:space="preserve">
-    <value>“热词” 已在此设备上准备就绪。</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 Description （HotLyric已安装)</comment>
-  </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithHotLyric.Header" xml:space="preserve">
-    <value>桌面歌词</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 Header (HotLyric已安装)</comment>
-  </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyric.Header" xml:space="preserve">
-    <value>桌面歌词</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 Header (HotLyric未安装)</comment>
-  </data>
   <data name="Views.SettingsView.Interaction.KeyboardShortcutsSubmodule.CustomizeButtonText.Text" xml:space="preserve">
     <value>自定义</value>
     <comment>设置页 - 交互模块 - 键盘快捷键 - 自定义按钮 Text</comment>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyricSubmodule.OffContent" xml:space="preserve">
-    <value>随应用自启动</value>
-    <comment>设置页 - 交互模块 - 热词 - 自启动 Content</comment>
+  <data name="Views.SettingsView.Interaction.DesktopLyrics.Header" xml:space="preserve">
+    <value>桌面歌词</value>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyricSubmodule.OnContent" xml:space="preserve">
-    <value>随应用自启动</value>
-    <comment>设置页 - 交互模块 - 热词 - 自启动 Content</comment>
+  <data name="Views.SettingsView.Interaction.DesktopLyrics.Description" xml:space="preserve">
+    <value>设置悬浮窗口、锁定状态和歌词显示方式。</value>
   </data>
-  <data name="Views.SettingsView.Interaction.HotLyricNotInstalled.StoreButtonText.Text" xml:space="preserve">
-    <value>在 Microsoft Store 中查看</value>
-    <comment>设置页 - 交互模块 - 热词 - 商店按钮 Text</comment>
+  <data name="Views.SettingsView.Interaction.DesktopLyricsSubmodule.Open.Content" xml:space="preserve">
+    <value>桌面歌词设置</value>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyric.Description" xml:space="preserve">
-    <value>我们推荐使用 ”热词“ 配合 Cirrus 在你的桌面上显示歌词。”热词“ 现于 Microsoft Store 提供。</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 - Description (HotLyric未安装)</comment>
+  <data name="DesktopLyricsSettings.WindowTitle" xml:space="preserve">
+    <value>桌面歌词设置</value>
+  </data>
+  <data name="DesktopLyricsSettings.ShowLyrics.Header" xml:space="preserve">
+    <value>显示桌面歌词</value>
+  </data>
+  <data name="DesktopLyricsSettings.LockLyrics.Header" xml:space="preserve">
+    <value>锁定歌词</value>
+  </data>
+  <data name="DesktopLyricsSettings.LockLyrics.Description" xml:space="preserve">
+    <value>锁定后鼠标点击会穿过歌词窗口。</value>
+  </data>
+  <data name="DesktopLyricsSettings.SecondRow.Header" xml:space="preserve">
+    <value>双行设置</value>
+  </data>
+  <data name="DesktopLyricsSettings.SingleLineOption.Content" xml:space="preserve">
+    <value>单行</value>
+  </data>
+  <data name="DesktopLyricsSettings.PlayerTranslationOption.Content" xml:space="preserve">
+    <value>跟随播放器译文设置</value>
+  </data>
+  <data name="DesktopLyricsSettings.NextLineOption.Content" xml:space="preserve">
+    <value>始终显示下一句</value>
+  </data>
+  <data name="DesktopLyricsSettings.Karaoke.Header" xml:space="preserve">
+    <value>卡拉 OK 模式</value>
+  </data>
+  <data name="DesktopLyricsSettings.HideOnPaused.Header" xml:space="preserve">
+    <value>暂停时自动隐藏</value>
+  </data>
+  <data name="DesktopLyricsSettings.WindowPosition.Header" xml:space="preserve">
+    <value>窗口位置</value>
+  </data>
+  <data name="DesktopLyricsSettings.ResetWindowButton.Content" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="DesktopLyrics.NothingPlaying" xml:space="preserve">
+    <value>暂无播放</value>
+  </data>
+  <data name="DesktopLyrics.Previous.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>上一曲</value>
+  </data>
+  <data name="DesktopLyrics.PlayPause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>播放或暂停</value>
+  </data>
+  <data name="DesktopLyrics.Next.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>下一曲</value>
+  </data>
+  <data name="DesktopLyrics.Lock.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>锁定桌面歌词</value>
+  </data>
+  <data name="DesktopLyrics.Settings.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>桌面歌词设置</value>
+  </data>
+  <data name="DesktopLyrics.Hide.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>隐藏桌面歌词</value>
   </data>
   <data name="Dialogs.LoginDialog.Title" xml:space="preserve">
     <value>登录</value>

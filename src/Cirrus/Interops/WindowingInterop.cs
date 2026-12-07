@@ -1,5 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 
+using Windows.Graphics;
+
 namespace Cirrus.Interops;
 
 public static class WindowingInterop
@@ -18,4 +20,11 @@ public static class WindowingInterop
 
     [DllImport("User32.dll", CharSet = CharSet.Auto, EntryPoint = "SetWindowLongPtr")]
     public static extern IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool ClientToScreen(nint hwnd, ref PointInt32 point);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmSetWindowAttribute(nint hwnd, uint attribute, in uint value, uint valueSize);
 }

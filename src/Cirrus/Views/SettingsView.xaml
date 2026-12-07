@@ -1,4 +1,4 @@
-﻿<local:SettingsViewBase mc:Ignorable="d"
+<local:SettingsViewBase mc:Ignorable="d"
                         x:Class="Cirrus.Views.SettingsView"
                         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -215,34 +215,13 @@
                             <ToggleSwitch x:Uid="Views/SettingsView/EnabledDisabledToggleSwitch"
                                           IsOn="{x:Bind ViewModel.RunsInBackground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         </communityControls:SettingsCard>
-                        <!--Desktop lyrics with HotLyric-->
-                        <communityControls:SettingsCard
-                            x:Uid="Views/SettingsView/Interaction/DesktopLyricsWithHotLyric"
-                            Visibility="{x:Bind ViewModel.IsHotLyricInstalled, Mode=OneWay}">
+                        <communityControls:SettingsCard x:Uid="Views/SettingsView/Interaction/DesktopLyrics">
                             <communityControls:SettingsCard.HeaderIcon>
                                 <FontIcon FontFamily="{StaticResource CirrusIconSetFontFamily}"
                                           Glyph="{StaticResource FontIconGlyphTextboxAlignBottomCenter}" />
                             </communityControls:SettingsCard.HeaderIcon>
-                            <ToggleSwitch x:Uid="Views/SettingsView/Interaction/DesktopLyricsWithoutHotLyricSubmodule"
-                                          IsOn="{x:Bind ViewModel.IsHotLyricAutoLaunched, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        </communityControls:SettingsCard>
-                        <!--Desktop lyrics without HotLyric-->
-                        <communityControls:SettingsCard
-                            x:Uid="Views/SettingsView/Interaction/DesktopLyricsWithoutHotLyric"
-                            Visibility="{x:Bind ViewModel.IsHotLyricInstalled, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}">
-                            <communityControls:SettingsCard.HeaderIcon>
-                                <FontIcon FontFamily="{StaticResource CirrusIconSetFontFamily}"
-                                          Glyph="{StaticResource FontIconGlyphTextboxAlignBottomCenter}" />
-                            </communityControls:SettingsCard.HeaderIcon>
-                            <Button Command="{x:Bind ViewModel.LaunchStoreForHotLyricCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon FontFamily="{StaticResource CirrusIconSetFontFamily}"
-                                              Glyph="{StaticResource FontIconGlyphStoreMicrosoft}" FontSize="18"
-                                              VerticalAlignment="Center" />
-                                    <TextBlock
-                                        x:Uid="Views/SettingsView/Interaction/HotLyricNotInstalled/StoreButtonText" />
-                                </StackPanel>
-                            </Button>
+                            <Button x:Uid="Views/SettingsView/Interaction/DesktopLyricsSubmodule/Open"
+                                    Command="{x:Bind ViewModel.ShowDesktopLyricsSettingsCommand}" />
                         </communityControls:SettingsCard>
                     </StackPanel>
                     <!--Playback-->

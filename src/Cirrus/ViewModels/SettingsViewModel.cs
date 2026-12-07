@@ -137,18 +137,6 @@ public partial class SettingsViewModel : ViewModel
         }
     }
 
-    [ObservableProperty] public partial bool IsHotLyricInstalled { get; set; }
-
-    public bool IsHotLyricAutoLaunched
-    {
-        get => _userPreferenceService!.General.AutoLaunchesHotLyric;
-        set
-        {
-            _userPreferenceService!.General.AutoLaunchesHotLyric = value;
-            if (value) LaunchHotLyric();
-        }
-    }
-
     public List<LocalizedText> AvailableAudioQualities { get; } =
     [
         new("Views/SettingsView/AudioQuality/Standard")
@@ -215,7 +203,7 @@ public partial class SettingsViewModel : ViewModel
     public string ApplicationVersion => Package.Current.Id.Version.ToFormattedString();
     public string InstalledDate => Package.Current.InstalledDate.ToLocalTime().ToString("yyyy-MM-dd");
 
-    public override async Task LoadDataAsync()
+    public override Task LoadDataAsync()
     {
         if (UserPreferenceService.GetService() is not { } service)
         {
@@ -242,10 +230,6 @@ public partial class SettingsViewModel : ViewModel
             { Attachment = new(defaultFont) });
         AvailableFonts.AddRange(systemFonts.Select(f => new StaticText<FontFamily>(f) { Attachment = new(f) }));
 
-        IsHotLyricInstalled =
-            await Launcher.QueryUriSupportAsync(new Uri("hot-lyric://"), LaunchQuerySupportType.Uri) is
-                LaunchQuerySupportStatus.Available;
-
         if (AvailableAudioQualities.Count > 2)
             AvailableAudioQualities.RemoveRange(2, AvailableAudioQualities.Count - 2);
         if (Application.Current as App is { CurrentAccount: { IsLoggedIn: true, MembershipStatus: { } status } })
@@ -268,6 +252,8 @@ public partial class SettingsViewModel : ViewModel
                     { Attachment = AudioQuality.Master });
             }
         }
+
+        return Task.CompletedTask;
     }
 
     private void UpdateLastFmStatus()
@@ -339,10 +325,7 @@ public partial class SettingsViewModel : ViewModel
     }
 
     [RelayCommand]
-    private async Task LaunchStoreForHotLyric()
-    {
-        await Launcher.LaunchUriAsync(new("ms-windows-store://pdp/?ProductId=9MXFFHVQVBV9&mode=mini"));
-    }
+    private void ShowDesktopLyricsSettings() => MainWindow.Current?.ShowDesktopLyricsSettings();
 
     [RelayCommand]
     private async Task ShowNetworkProxyConfigDialog()
@@ -371,13 +354,6 @@ public partial class SettingsViewModel : ViewModel
     private async Task ViewOnGitHub()
     {
         await Launcher.LaunchUriAsync(new("https://github.com/brandonw3612/Cirrus"));
-    }
-
-    private static async void LaunchHotLyric()
-    {
-        var queryResults = await Launcher.QueryUriSupportAsync(new("hot-lyric://"), LaunchQuerySupportType.Uri);
-        if (queryResults is not LaunchQuerySupportStatus.Available) return;
-        await Launcher.LaunchUriAsync(new("hot-lyric:///?from=17588BrandonWong.Cirrus_13cqesaq5mk46"));
     }
 
     private static async void RequestRestart(string content)

@@ -293,37 +293,75 @@
     <value>Keyboard shortcuts</value>
     <comment>设置页 - 交互模块 - 键盘快捷键 Header</comment>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithHotLyric.Description" xml:space="preserve">
-    <value>HotLyric is ready to go on this device.</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 Description （HotLyric已安装)</comment>
-  </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithHotLyric.Header" xml:space="preserve">
-    <value>Picture-in-picture lyrics</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 Header (HotLyric已安装)</comment>
-  </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyric.Header" xml:space="preserve">
-    <value>Picture-in-picture lyrics</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 Header (HotLyric未安装)</comment>
-  </data>
   <data name="Views.SettingsView.Interaction.KeyboardShortcutsSubmodule.CustomizeButtonText.Text" xml:space="preserve">
     <value>Customize</value>
     <comment>设置页 - 交互模块 - 键盘快捷键 - 自定义按钮 Text</comment>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyricSubmodule.OffContent" xml:space="preserve">
-    <value>Auto launch HotLyric with Cirrus</value>
-    <comment>设置页 - 交互模块 - 热词 - 自启动 Content</comment>
+  <data name="Views.SettingsView.Interaction.DesktopLyrics.Header" xml:space="preserve">
+    <value>Desktop lyrics</value>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyricSubmodule.OnContent" xml:space="preserve">
-    <value>Auto launch HotLyric with Cirrus</value>
-    <comment>设置页 - 交互模块 - 热词 - 自启动 Content</comment>
+  <data name="Views.SettingsView.Interaction.DesktopLyrics.Description" xml:space="preserve">
+    <value>Configure the floating lyrics window, its lock state, and what it displays.</value>
   </data>
-  <data name="Views.SettingsView.Interaction.HotLyricNotInstalled.StoreButtonText.Text" xml:space="preserve">
-    <value>View in Microsoft Store</value>
-    <comment>设置页 - 交互模块 - 热词 - 商店按钮 Text</comment>
+  <data name="Views.SettingsView.Interaction.DesktopLyricsSubmodule.Open.Content" xml:space="preserve">
+    <value>Desktop lyrics settings</value>
   </data>
-  <data name="Views.SettingsView.Interaction.DesktopLyricsWithoutHotLyric.Description" xml:space="preserve">
-    <value>HotLyric is recommended to provide picture-in-picture lyrics on your desktop along with Cirrus. It is now available in Microsoft Store.</value>
-    <comment>设置页 - 交互模块 - 桌面歌词 - Description (HotLyric未安装)</comment>
+  <data name="DesktopLyricsSettings.WindowTitle" xml:space="preserve">
+    <value>Desktop lyrics settings</value>
+  </data>
+  <data name="DesktopLyricsSettings.ShowLyrics.Header" xml:space="preserve">
+    <value>Show desktop lyrics</value>
+  </data>
+  <data name="DesktopLyricsSettings.LockLyrics.Header" xml:space="preserve">
+    <value>Lock lyrics</value>
+  </data>
+  <data name="DesktopLyricsSettings.LockLyrics.Description" xml:space="preserve">
+    <value>Let mouse clicks pass through the lyrics window.</value>
+  </data>
+  <data name="DesktopLyricsSettings.SecondRow.Header" xml:space="preserve">
+    <value>Second line</value>
+  </data>
+  <data name="DesktopLyricsSettings.SingleLineOption.Content" xml:space="preserve">
+    <value>Single line</value>
+  </data>
+  <data name="DesktopLyricsSettings.PlayerTranslationOption.Content" xml:space="preserve">
+    <value>Follow player translation settings</value>
+  </data>
+  <data name="DesktopLyricsSettings.NextLineOption.Content" xml:space="preserve">
+    <value>Always show the next line</value>
+  </data>
+  <data name="DesktopLyricsSettings.Karaoke.Header" xml:space="preserve">
+    <value>Karaoke mode</value>
+  </data>
+  <data name="DesktopLyricsSettings.HideOnPaused.Header" xml:space="preserve">
+    <value>Hide when paused</value>
+  </data>
+  <data name="DesktopLyricsSettings.WindowPosition.Header" xml:space="preserve">
+    <value>Window position</value>
+  </data>
+  <data name="DesktopLyricsSettings.ResetWindowButton.Content" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="DesktopLyrics.NothingPlaying" xml:space="preserve">
+    <value>Nothing playing</value>
+  </data>
+  <data name="DesktopLyrics.Previous.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Previous track</value>
+  </data>
+  <data name="DesktopLyrics.PlayPause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Play or pause</value>
+  </data>
+  <data name="DesktopLyrics.Next.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Next track</value>
+  </data>
+  <data name="DesktopLyrics.Lock.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Lock desktop lyrics</value>
+  </data>
+  <data name="DesktopLyrics.Settings.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Desktop lyrics settings</value>
+  </data>
+  <data name="DesktopLyrics.Hide.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Hide desktop lyrics</value>
   </data>
   <data name="Dialogs.LoginDialog.Title" xml:space="preserve">
     <value>Log in</value>

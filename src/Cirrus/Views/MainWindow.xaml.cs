@@ -1,6 +1,7 @@
 using Cirrus.Base.Services;
 using Cirrus.Constants;
 using Cirrus.Controls;
+using Cirrus.DesktopLyrics;
 using Cirrus.Enums;
 using Cirrus.Models.Business.Appearance;
 using Cirrus.Utilities;
@@ -27,6 +28,9 @@ public sealed partial class MainWindow
     public XamlRoot XamlRoot => HostFrame.XamlRoot;
     public DialogController DialogController { get; }
     private KeyboardActionHandler? _currentHandler;
+    private readonly DesktopLyricsPreferences _desktopLyricsPreferences = new();
+    private LyricView? _lyricView;
+    private LyricSettingsWindow? _lyricSettingsWindow;
 
     public MainWindow()
     {
@@ -140,6 +144,57 @@ public sealed partial class MainWindow
         };
     }
 
+    internal bool DesktopLyricsEnabled => _lyricView is not null;
+
+    internal bool DesktopLyricsLocked => _lyricView?.IsLocked == true;
+
+    internal void ShowDesktopLyricsSettings()
+    {
+        if (_lyricSettingsWindow is null)
+        {
+            _lyricSettingsWindow = new LyricSettingsWindow(this, _desktopLyricsPreferences);
+            _lyricSettingsWindow.Closed += (_, _) => _lyricSettingsWindow = null;
+        }
+
+        _lyricSettingsWindow.Activate();
+    }
+
+    internal void SetDesktopLyricsEnabled(bool enabled)
+    {
+        if (!enabled)
+        {
+            _lyricView?.Close();
+            return;
+        }
+
+        if (_lyricView is not null) return;
+        _lyricView = new LyricView(_desktopLyricsPreferences);
+        _lyricView.Closed += (_, _) =>
+        {
+            _lyricView = null;
+            _lyricSettingsWindow?.RefreshWindowState();
+        };
+
+        _lyricView.ShowLyrics();
+        _lyricSettingsWindow?.RefreshWindowState();
+    }
+
+    internal void SetDesktopLyricsLocked(bool locked)
+    {
+        if (_lyricView is null || _lyricView.IsLocked == locked) return;
+        _lyricView.SetLocked(locked);
+        _lyricSettingsWindow?.RefreshWindowState();
+    }
+
+    internal void ApplyDesktopLyricsPreferences() => _lyricView?.ApplySettings();
+
+    internal void ResetDesktopLyricsBounds() => _lyricView?.ResetWindowBounds();
+
+    internal void UpdateDesktopLyricsTranslation(bool visible)
+    {
+        if (_lyricView is not null) _lyricView.IsTranslationVisible = visible;
+    }
+
     public void ShowNotification(string content, int durationInMilliseconds = 0,
         InfoBarSeverity severity = InfoBarSeverity.Informational, string? title = null)
     {
@@ -149,9 +204,16 @@ public sealed partial class MainWindow
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
-        if (UserPreferenceService.GetService() is not { General.RunsInBackground: true }) return;
-        this.Hide();
-        args.Handled = true;
+        if (UserPreferenceService.GetService() is { General.RunsInBackground: true })
+        {
+            this.Hide();
+            args.Handled = true;
+        }
+        else
+        {
+            _lyricSettingsWindow?.Close();
+            _lyricView?.Close();
+        }
     }
 
     private void ApplyTitleBarStyle()

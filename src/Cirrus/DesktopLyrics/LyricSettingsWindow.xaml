@@ -1,0 +1,61 @@
+<winuiEx:WindowEx
+    x:Class="Cirrus.DesktopLyrics.LyricSettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:winuiEx="using:WinUIEx">
+
+    <Grid x:Name="LayoutRoot" RowDefinitions="Auto,*">
+        <Grid x:Name="Titlebar" Height="32">
+            <TextBlock x:Name="AppTitleTextBlock" TextWrapping="NoWrap"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       VerticalAlignment="Top" Margin="12,12,0,0" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="16" Spacing="4">
+                <controls:SettingsCard x:Uid="DesktopLyricsSettings/ShowLyrics">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon FontFamily="{StaticResource CirrusIconSetFontFamily}"
+                                  Glyph="{StaticResource FontIconGlyphTextboxAlignBottomCenter}" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="ShowLyricsSwitch" />
+                </controls:SettingsCard>
+                <controls:SettingsCard x:Uid="DesktopLyricsSettings/LockLyrics">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE72E;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="LockLyricsSwitch" />
+                </controls:SettingsCard>
+                <controls:SettingsCard x:Uid="DesktopLyricsSettings/SecondRow">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE94E;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ComboBox x:Name="SecondRowComboBox" MinWidth="144">
+                        <ComboBoxItem x:Uid="DesktopLyricsSettings/SingleLineOption" />
+                        <ComboBoxItem x:Uid="DesktopLyricsSettings/PlayerTranslationOption" />
+                        <ComboBoxItem x:Uid="DesktopLyricsSettings/NextLineOption" />
+                    </ComboBox>
+                </controls:SettingsCard>
+                <controls:SettingsCard x:Uid="DesktopLyricsSettings/Karaoke">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE1D6;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="KaraokeSwitch" />
+                </controls:SettingsCard>
+                <controls:SettingsCard x:Uid="DesktopLyricsSettings/HideOnPaused">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE103;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="HideOnPausedSwitch" />
+                </controls:SettingsCard>
+                <controls:SettingsCard x:Uid="DesktopLyricsSettings/WindowPosition">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE777;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <Button x:Name="ResetWindowButton" x:Uid="DesktopLyricsSettings/ResetWindowButton"
+                            Click="ResetWindowButton_Click" />
+                </controls:SettingsCard>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</winuiEx:WindowEx>

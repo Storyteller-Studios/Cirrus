@@ -53,6 +53,7 @@
 		<Content Include="Assets\MultiColorIcons\*" />
 		<Content Include="Assets\Fonts\*" />
 		<Content Include="Assets\Images\*" />
+		<Content Include="Assets\HotLyric.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
 		<EmbeddedResource Include="app.config.json" LogicalName="Cirrus.app.config.json" Condition="Exists('app.config.json')" />
 	</ItemGroup>
 

@@ -1,6 +1,4 @@
 ﻿using Cirrus.Base.Services;
-using Cirrus.Base.Services.Abstract;
-using Cirrus.Extensions;
 using Cirrus.LiveModels;
 using Cirrus.Models.Business.Lyrics;
 using Cirrus.Models.Business.Playback;
@@ -8,8 +6,9 @@ using Cirrus.Playback.EventArgs;
 using Cirrus.Playback.Extensions;
 using Cirrus.Playback.Primitives;
 using Cirrus.Primitives;
+using Cirrus.Services;
+using Cirrus.Views;
 using CommunityToolkit.Mvvm.Input;
-using System.Diagnostics;
 using WinRT;
 
 namespace Cirrus.ViewModels;
@@ -24,7 +23,6 @@ public partial class PlaybackControlViewModel : ViewModel
     
     private readonly UserPreferenceService _preference = UserPreferenceService.GetService()!;
     private readonly IPlaybackService<ulong> _playbackService = ServicesProvider.GetService<IPlaybackService<ulong>>()!;
-    private readonly ICacheService? _cacheService = ICacheService.GetService();
     public PlaybackServiceBridge PlaybackServiceBridge => PlaybackServiceBridge.Current;
 
     public TrackLyrics? CurrentTrackLyrics { get; private set; }
@@ -55,6 +53,7 @@ public partial class PlaybackControlViewModel : ViewModel
         {
             if (_preference.Appearance.IsLyricsTranslationVisible == value) return;
             _preference.Appearance.IsLyricsTranslationVisible = value;
+            MainWindow.Current?.UpdateDesktopLyricsTranslation(value);
             OnPropertyChanged();
         }
     }
@@ -122,29 +121,13 @@ public partial class PlaybackControlViewModel : ViewModel
             });
             return;
         }
-        if (_cacheService is not null && await _cacheService.GetLyricsAsync(track.TrackId) is { } cachedLyrics)
-        {
-            Debug.WriteLine($"Cache Hit! Lyrics: {track.Title} ({track.TrackId})");
-            DispatcherQueue!.TryEnqueue(() =>
-            {
-                RenderLyrics?.Invoke(cachedLyrics);
-                CurrentTrackLyrics = cachedLyrics;
-            });
-            return;
-        }
-        Debug.WriteLine($"Cache Miss... Lyrics: {track.Title} ({track.TrackId})");
-        var resp = await Network.Client.Track.GetLyricsAsync(track.TrackId);
-        var lyrics = resp.ToLocal(track.Duration);
+        var lyrics = await TrackLyricsService.GetLyricsAsync(track);
         DispatcherQueue!.TryEnqueue(() =>
         {
+            if (!ReferenceEquals(track, PlaybackServiceBridge.CurrentTrack)) return;
             RenderLyrics?.Invoke(lyrics);
             CurrentTrackLyrics = lyrics;
         });
-        Debug.WriteLine($"Caching... Lyrics: {track.Title} ({track.TrackId})");
-        if (_cacheService is not null)
-        {
-            await _cacheService.SaveLyricsAsync(track.TrackId, lyrics);
-        }
     }
     
     public Action<TrackLyrics?>? RenderLyrics { get; set; }
